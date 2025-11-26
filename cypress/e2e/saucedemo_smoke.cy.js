@@ -2,7 +2,7 @@
 
 const BASE_URL = 'https://www.saucedemo.com/';
 
-// Helpers reutilizables para no repetir tanto código
+// Helpers
 const loginStandardUser = () => {
   cy.visit(BASE_URL);
   cy.get('#user-name').clear().type('standard_user');
@@ -39,37 +39,37 @@ const completeCheckoutFlow = () => {
 };
 
 describe('Saucedemo - Smoke suite', () => {
+  // Hooksss
   before(() => {
-    cy.log('Smoke suite - before (set up inicial)');
+    cy.log('Smoke suite - before (initial setup)');
   });
 
   beforeEach(() => {
-    // Cada test empieza logueando al usuario estándar
     loginStandardUser();
   });
 
   afterEach(() => {
-    cy.log('Smoke suite - afterEach (fin de test)');
+    cy.log('Smoke suite - afterEach (end of test)');
   });
 
   after(() => {
-    cy.log('Smoke suite - after (limpieza global)');
+    cy.log('Smoke suite - after (global cleanup)');
     cy.clearCookies();
     cy.clearLocalStorage();
   });
 
   // 5 TESTS - INVENTORY PAGE
   describe('Inventory Page - Smoke', () => {
-    it('INV1 - muestra el título "Products" y la lista de productos', () => {
+    it('INV1 - shows the title "Products" and the product list', () => {
       cy.get('.title').should('contain.text', 'Products');
       cy.get('.inventory_list').should('be.visible');
     });
 
-    it('INV2 - muestra exactamente 6 productos', () => {
+    it('INV2 - displays exactly 6 products', () => {
       cy.get('.inventory_list .inventory_item').should('have.length', 6);
     });
 
-    it('INV3 - permite ordenar por precio (low to high)', () => {
+    it('INV3 - allows sorting by price (low to high)', () => {
       cy.get('.product_sort_container').select('lohi'); // value lohi
       cy.get('.inventory_item_price')
         .then($prices => {
@@ -81,12 +81,12 @@ describe('Saucedemo - Smoke suite', () => {
         });
     });
 
-    it('INV4 - agrega un producto al carrito y muestra el badge con 1', () => {
+    it('INV4 - adds a product to the cart and shows badge with 1', () => {
       cy.get('#add-to-cart-sauce-labs-backpack').click();
       cy.get('.shopping_cart_badge').should('have.text', '1');
     });
 
-    it('INV5 - abre el menú hamburguesa y muestra la opción de logout', () => {
+    it('INV5 - opens the burger menu and shows logout option', () => {
       cy.get('#react-burger-menu-btn').click();
       cy.get('#logout_sidebar_link').should('be.visible');
     });
@@ -95,32 +95,31 @@ describe('Saucedemo - Smoke suite', () => {
   // 5 TESTS - CART PAGE
   describe('Cart Page - Smoke', () => {
     beforeEach(() => {
-      // Encima del beforeEach global, aquí siempre llegamos a Cart con un ítem
       addBackpackAndGoToCart();
     });
 
-    it('CART1 - muestra el ítem agregado desde inventory', () => {
+    it('CART1 - displays the item added from inventory', () => {
       cy.get('.cart_item').should('have.length.at.least', 1);
       cy.get('.inventory_item_name').first().should('contain', 'Sauce Labs Backpack');
     });
 
-    it('CART2 - permite eliminar el ítem del carrito', () => {
+    it('CART2 - allows removing the item from the cart', () => {
       cy.get('#remove-sauce-labs-backpack').click();
       cy.get('.cart_item').should('have.length', 0);
       cy.get('.shopping_cart_badge').should('not.exist');
     });
 
-    it('CART3 - muestra el botón Checkout', () => {
+    it('CART3 - displays the Checkout button', () => {
       cy.get('#checkout').should('be.visible').and('have.text', 'Checkout');
     });
 
-    it('CART4 - muestra el botón Continue Shopping', () => {
+    it('CART4 - displays the Continue Shopping button', () => {
       cy.get('#continue-shopping')
         .should('be.visible')
         .and('have.text', 'Continue Shopping');
     });
 
-    it('CART5 - Continue Shopping vuelve a Inventory', () => {
+    it('CART5 - Continue Shopping returns to Inventory', () => {
       cy.get('#continue-shopping').click();
       cy.url().should('include', '/inventory.html');
       cy.get('.title').should('contain', 'Products');
@@ -133,24 +132,24 @@ describe('Saucedemo - Smoke suite', () => {
       goToCheckoutStepOne();
     });
 
-    it('CHK1 - muestra los campos First Name, Last Name y Postal Code', () => {
+    it('CHK1 - shows First Name, Last Name and Postal Code fields', () => {
       cy.get('#first-name').should('be.visible');
       cy.get('#last-name').should('be.visible');
       cy.get('#postal-code').should('be.visible');
     });
 
-    it('CHK2 - muestra error si se hace Continue con todos los campos vacíos', () => {
+    it('CHK2 - shows error if Continue is clicked with empty fields', () => {
       cy.get('#continue').click();
       cy.get('.error-message-container').should('be.visible');
     });
 
-    it('CHK3 - muestra error si solo se llena First Name', () => {
+    it('CHK3 - shows error if only First Name is filled', () => {
       cy.get('#first-name').type('Alex');
       cy.get('#continue').click();
       cy.get('.error-message-container').should('be.visible');
     });
 
-    it('CHK4 - permite avanzar a Overview con datos válidos', () => {
+    it('CHK4 - allows proceeding to Overview with valid data', () => {
       cy.get('#first-name').type('Alex');
       cy.get('#last-name').type('Tester');
       cy.get('#postal-code').type('97000');
@@ -159,7 +158,7 @@ describe('Saucedemo - Smoke suite', () => {
       cy.contains('Checkout: Overview').should('be.visible');
     });
 
-    it('CHK5 - conserva el ítem en el resumen al avanzar', () => {
+    it('CHK5 - keeps the item in the summary when proceeding', () => {
       cy.get('#first-name').type('Alex');
       cy.get('#last-name').type('Tester');
       cy.get('#postal-code').type('97000');
@@ -175,26 +174,26 @@ describe('Saucedemo - Smoke suite', () => {
       goToCheckoutStepTwo();
     });
 
-    it('OVW1 - muestra el título Checkout: Overview y el resumen', () => {
+    it('OVW1 - shows Checkout: Overview title and order summary', () => {
       cy.contains('Checkout: Overview').should('be.visible');
       cy.get('.cart_item').should('have.length.at.least', 1);
     });
 
-    it('OVW2 - muestra el total de la compra', () => {
+    it('OVW2 - shows total purchase amount', () => {
       cy.get('.summary_total_label')
         .should('be.visible')
         .and('contain', 'Total: $');
     });
 
-    it('OVW3 - botón Finish está visible', () => {
+    it('OVW3 - Finish button is visible', () => {
       cy.get('#finish').should('be.visible').and('have.text', 'Finish');
     });
 
-    it('OVW4 - botón Cancel está visible', () => {
+    it('OVW4 - Cancel button is visible', () => {
       cy.get('#cancel').should('be.visible').and('have.text', 'Cancel');
     });
 
-    it('OVW5 - Finish completa la compra y navega a Checkout Complete', () => {
+    it('OVW5 - Finish completes purchase and navigates to Checkout Complete', () => {
       cy.get('#finish').click();
       cy.url().should('include', '/checkout-complete.html');
       cy.contains('Thank you for your order!').should('be.visible');
@@ -207,25 +206,25 @@ describe('Saucedemo - Smoke suite', () => {
       completeCheckoutFlow();
     });
 
-    it('COMP1 - muestra mensaje de gracias', () => {
+    it('COMP1 - displays thank you message', () => {
       cy.contains('Thank you for your order!').should('be.visible');
     });
 
-    it('COMP2 - muestra el header de completado', () => {
+    it('COMP2 - displays the completed header', () => {
       cy.get('.complete-header').should('contain', 'Thank you for your order!');
     });
 
-    it('COMP3 - muestra el texto de despacho', () => {
+    it('COMP3 - displays the dispatch text', () => {
       cy.get('.complete-text').should('be.visible');
     });
 
-    it('COMP4 - botón Back Home está visible', () => {
+    it('COMP4 - Back Home button is visible', () => {
       cy.get('#back-to-products')
         .should('be.visible')
         .and('have.text', 'Back Home');
     });
 
-    it('COMP5 - Back Home regresa a Inventory', () => {
+    it('COMP5 - Back Home returns to Inventory', () => {
       cy.get('#back-to-products').click();
       cy.url().should('include', '/inventory.html');
       cy.get('.title').should('contain', 'Products');
